@@ -1,80 +1,61 @@
-# EE 541 - Homework 2
+# Numerical Methods Toolkit
 
-## Directory Structure
+Three self-contained numerical experiments built around classic algorithms in
+scientific computing:
+
+- **Spectral peak detection** — locating Raman peaks with `scipy.find_peaks`
+  followed by spline-based subpixel refinement.
+- **Gibbs sampling on the 2D Ising model** — Markov-chain Monte Carlo on a
+  20×20 spin grid swept over inverse temperatures and observed approaching
+  equilibrium magnetization.
+- **Secant root-finding** — a from-scratch (standard library + matplotlib)
+  CLI implementation of the secant method with Bolzano-condition validation.
+
+## Layout
 
 ```
-.
-├── README.md
-├── raman.txt           # Raman spectroscopy data file
-├── q1/                 # Problem 1: Peak Finding
-│   └── hw2_q1.ipynb
-├── q2/                 # Problem 2: Gibbs Sampler
-│   └── hw2_q2.ipynb
-└── q3/                 # Problem 3: Root Finding
-    ├── hw2p3.py
-    └── func.py         # Example function (for testing)
+raman_peak_finding/      # Notebook + figures for spectral analysis
+ising_gibbs_sampler/     # Notebook + figures for Ising MCMC
+secant_root_finder/      # Standalone CLI tool (Python only)
+data/raman.txt           # Raman spectroscopy sample (wavenumber, intensity)
 ```
 
-## Problem 1: Peak Finding
+## Spectral peak detection
 
-Analyzes Raman spectroscopy data to identify spectral peaks.
+`raman_peak_finding/peak_finding.ipynb` analyzes a Raman spectrum stored in
+`data/raman.txt` (two columns: wavenumber, intensity). The pipeline:
 
-**Files:**
-- `q1/hw2_q1.ipynb` - Jupyter notebook with analysis
+1. Initial peak candidates from `scipy.signal.find_peaks` with a prominence
+   threshold.
+2. Cubic-spline interpolation around each candidate.
+3. Subpixel refinement via zero-crossings of the spline derivative.
 
-**Approach:**
-1. Load wavenumber/intensity data from raman.txt
-2. Use scipy's find_peaks for initial peak detection
-3. Refine peak locations using spline interpolation
-4. Find precise peaks via zero-crossings of the derivative
+Output: top-8 peaks ranked by intensity, full spectrum overlay, and zoomed
+panels for the four largest peaks.
 
-**Output:**
-- Top 8 peak wavenumbers (sorted by intensity)
-- Full spectrum figure with peak markers
-- Zoomed figures for top 4 peaks
+## Gibbs sampling on the Ising model
 
-## Problem 2: Gibbs Sampler
+`ising_gibbs_sampler/ising_sampler.ipynb` runs single-site Gibbs updates on a
+20×20 lattice with periodic boundaries. Spins are flipped with probability
+`1 / (1 + exp(β·ΔE))`. The notebook sweeps β ∈ {0.2, 0.4, 0.6} for 1000
+sweeps each and tracks energy, magnetization, and lattice snapshots at
+iterations {0, 100, 500, 1000}. Larger β collapses the lattice into ordered
+domains, illustrating the ferromagnetic phase transition.
 
-Implements Gibbs sampling for the 2D Ising model.
+## Secant root-finder CLI
 
-**Files:**
-- `q2/hw2_q2.ipynb` - Jupyter notebook with simulation
-
-**Approach:**
-- 20x20 grid with binary spins {-1, +1}
-- Energy: E(s) = -sum over neighbors of s_i * s_j
-- Flip probability: P(flip) = 1 / (1 + exp(beta * delta_E))
-- Run for beta = {0.2, 0.4, 0.6}
-
-**Output:**
-- Energy vs iteration plot
-- Magnetization vs iteration plot
-- Grid state visualizations at iterations {0, 100, 500, 1000}
-
-## Problem 3: Root Finding
-
-Secant method implementation for finding function roots.
-
-**Files:**
-- `q3/hw2p3.py` - Main script
-
-**Usage:**
 ```bash
-python hw2p3.py "a" "b"
+python secant_root_finder/secant.py <a> <b>
 ```
 
-**Requirements:**
-- a and b must be numeric
-- a < b
-- f(a) * f(b) < 0 (Bolzano's theorem)
-
-**Output:**
-- N (number of iterations)
-- x_{N-2}, x_{N-1}, x_N (last three approximations)
+Pure-Python implementation (no NumPy/SciPy). `func.py` defines the target
+function — replace it to find roots of any continuous `f(x)`. Inputs are
+validated for numeric type, ordering (`a < b`), and the Bolzano condition
+(`f(a)·f(b) < 0`). The script reports the number of iterations to converge
+and the last three iterates.
 
 ## Dependencies
 
-- Python 3.x
-- NumPy
-- SciPy
-- Matplotlib
+- Python 3.10+
+- NumPy, SciPy, Matplotlib (notebooks)
+- Standard library only (`secant_root_finder/`)

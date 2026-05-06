@@ -1,17 +1,16 @@
 #!/usr/bin/env python3
-"""
-Homework 2 - Problem 3: Secant Method Root Finding
+"""Secant-method root finder.
 
-This script uses the secant method to find the root of a function f(x)
-in the interval [a, b].
+Locates a root of f(x) in [a, b] using the secant method:
 
-Usage: python hw2p3.py "a" "b"
+    x_n = x_{n-1} - f(x_{n-1}) * (x_{n-1} - x_{n-2}) / (f(x_{n-1}) - f(x_{n-2}))
 
-Requirements:
-- Only Python standard library and matplotlib (no numpy/scipy)
-- Command line arguments for interval endpoints
-- Validates inputs and checks Bolzano's theorem condition
-- Outputs N (iterations) and last three approximations
+The target function is imported from a sibling ``func.py``. Inputs are
+validated for numeric type, ordering, and the Bolzano condition
+(f(a)·f(b) < 0). Implementation uses the standard library only.
+
+Usage:
+    python secant.py <a> <b>
 """
 
 import sys
